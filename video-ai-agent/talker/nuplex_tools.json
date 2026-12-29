@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "provider": "nuance-labs-nuplex",
+  "webhook_endpoint": "/webhook/tool-call",
+  "method": "POST",
+  "auth_header": "X-Webhook-Secret",
+  "filler_audio": {
+    "enabled": true,
+    "allow_interruption": true,
+    "phrases": [
+      "Let me check that for you.",
+      "One moment while I pull that up.",
+      "Sure thing, checking our system now."
+    ]
+  },
+  "tools": [
+    {
+      "name": "lookup_order_status",
+      "description": "Read-only lookup for an order's current status, item, ETA, and delivery address.",
+      "execution_mode": "async_background",
+      "requires_confirmation": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order identifier such as ORD-1001"
+          }
+        },
+        "required": ["order_id"]
+      },
+      "webhook_payload_template": {
+        "session_id": "{{session.id}}",
+        "user_task": "{{turn.user_transcript}}",
+        "tool_name": "lookup_order_status",
+        "arguments": {
+          "order_id": "{{args.order_id}}"
+        },
+        "confirmed": false
+      }
+    },
+    {
+      "name": "update_delivery_address",
+      "description": "Updates an order's delivery address. Always ask the user for explicit verbal confirmation before setting confirmed=true.",
+      "execution_mode": "async_background",
+      "requires_confirmation": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order identifier such as ORD-1001"
+          },
+          "new_address": {
+            "type": "string",
+            "description": "New street address"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": ["order_id", "new_address"]
+      },
+      "webhook_payload_template": {
+        "session_id": "{{session.id}}",
+        "user_task": "{{turn.user_transcript}}",
+        "tool_name": "update_delivery_address",
+        "arguments": {
+          "order_id": "{{args.order_id}}",
+          "new_address": "{{args.new_address}}"
+        },
+        "confirmed": "{{args.confirmed}}"
+      }
+    }
+  ]
+}

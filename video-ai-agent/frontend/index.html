@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dual-LLM Video AI Agent — Talker-Reasoner Client</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+  </div>
+
+  <main class="shell">
+    <header class="glass header">
+      <div class="brand">
+        <span class="dot-badge" aria-hidden="true"></span>
+        <div>
+          <h1>Video AI Agent</h1>
+          <p>Talker (Nuplex / LiveKit) + Reasoner (Claude Sonnet 5.6 + MCP)</p>
+        </div>
+      </div>
+
+      <div class="controls-top">
+        <select id="providerSelect" aria-label="Talker provider">
+          <option value="nuplex">Primary: Nuance Nuplex</option>
+          <option value="livekit">Fallback: LiveKit Agents</option>
+        </select>
+        <span id="healthBadge" class="pill">Checking...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Video / WebRTC Presence Card -->
+      <section class="glass panel">
+        <div class="video-stage">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <video id="localVideo" autoplay playsinline muted></video>
+          <div class="stage-overlay" id="stageOverlay">
+            <div class="voice-orb" id="voiceOrb" aria-hidden="true"></div>
+            <p id="stageStatus">Ready to connect via WebRTC</p>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="connectBtn" class="btn btn-primary" type="button">Connect Session</button>
+          <button id="bargeInBtn" class="btn btn-amber" type="button" disabled>Interrupt (Barge-In)</button>
+          <button id="disconnectBtn" class="btn btn-ghost" type="button" disabled>Disconnect</button>
+        </div>
+
+        <div class="session-meta" id="sessionMeta">
+          <span>Session: <strong>—</strong></span>
+          <span>Token: <strong>Short-lived JWT (no API keys in client)</strong></span>
+        </div>
+      </section>
+
+      <!-- Async Reasoner Webhook Tester -->
+      <section class="glass panel">
+        <h2>Reasoner Tool Bridge</h2>
+        <p class="muted">Simulates Talker calling <code>POST /webhook/tool-call</code> with filler audio.</p>
+
+        <form id="toolForm" class="stack">
+          <label>
+            User Task
+            <input id="taskInput" type="text" value="Check status for order ORD-1001" required />
+          </label>
+          <div class="row">
+            <label>
+              Tool
+              <select id="toolSelect">
+                <option value="lookup_order_status">lookup_order_status (READ)</option>
+                <option value="update_delivery_address">update_delivery_address (WRITE)</option>
+              </select>
+            </label>
+            <label>
+              Order ID
+              <input id="orderIdInput" type="text" value="ORD-1001" required />
+            </label>
+          </div>
+          <label id="addressWrap" hidden>
+            New Address
+            <input id="addressInput" type="text" placeholder="99 Margalla Road, Islamabad" />
+          </label>
+          <label class="checkbox-row" id="confirmWrap" hidden>
+            <input id="confirmedCheck" type="checkbox" />
+            User explicitly confirmed write action
+          </label>
+          <button class="btn btn-primary" type="submit">Trigger Background Tool Call</button>
+        </form>
+
+        <div class="transcript" id="transcript" aria-live="polite">
+          <div class="entry sys">Connect a session to mint a short-lived JWT and stream mic/camera.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

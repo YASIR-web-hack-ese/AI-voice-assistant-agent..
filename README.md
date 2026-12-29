@@ -8,6 +8,8 @@ Design and implement a unified, low-latency architecture that combines **full-du
 
 ## 2. System Architecture
 
+![Dual-LLM Real-Time Video AI Agent Architecture (Talker-Reasoner)](./assets/architecture.jpg)
+
 The system separates real-time conversational streaming from tool execution so the assistant never "freezes" while running background tasks.
 
 ```text
